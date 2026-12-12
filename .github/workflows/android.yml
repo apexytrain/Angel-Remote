@@ -1,8 +1,10 @@
+
 name: Build Angel Remote APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -13,10 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract latest Android project
         run: |
-          unzip -o Angel-Remote-Projekt.zip
-          cp -a AngelRemote/. .
+          unzip -o Angel-Remote-Projekt.zip -d .
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -26,28 +27,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Fix Java and Kotlin versions
-        run: |
-          python3 - <<'PY'
-          p = "app/build.gradle.kts"
-          s = open(p).read()
-          s = s.replace(
-              "    defaultConfig {",
-              """    compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-
-              defaultConfig {"""
-          )
-          open(p, "w").write(s)
-          PY
 
       - name: Build APK
         run: gradle assembleDebug
